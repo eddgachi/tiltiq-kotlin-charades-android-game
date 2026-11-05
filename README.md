@@ -1,177 +1,162 @@
 # TiltIQ
 
-An offline, motion-controlled party game where players guess words by tilting their heads.
+An offline, motion-controlled party game where players guess words by tilting their phone — or swiping, if they'd rather.
 
 [![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android)](https://developer.android.com/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF?logo=kotlin)](https://kotlinlang.org/)
 [![Compose](https://img.shields.io/badge/Jetpack%20Compose-UI-4285F4?logo=jetpackcompose)](https://developer.android.com/jetpack/compose)
 [![Material 3](https://img.shields.io/badge/Material%203-Design-FF6F61)](https://m3.material.io/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-Prototype-orange)](#)
+[![Status](https://img.shields.io/badge/Status-In%20Development-orange)](#)
 
-TiltIQ is a local-first Android party game inspired by classic charades. One player holds the phone against their forehead with the screen facing the audience. The audience sees a word and provides clues while the guesser tries to identify it using natural head movements.
+TiltIQ is a local-first Android party game inspired by classic charades. One player holds the phone against their forehead with the screen facing their team, who sees a word and calls out clues while the guesser tries to identify it — then tilts the phone (or swipes the screen) up for **correct**, down for **wrong**, left to **skip**, right for **near-hit**.
 
-No internet. No Bluetooth. No login. No ads. Just fast, private, local gameplay on a single Android device.
+No internet. No Bluetooth. No login. No ads. Just fast, private, local gameplay on a single Android device, with a Kenyan-flavored word bank (Swahili, Sheng, Kenyan foods, celebrities, music, and places).
 
 ## Features
 
-- Offline gameplay with no network dependency
-- Motion-controlled interactions using device sensor data
-- Team management and turn rotation
-- Match history and local game persistence
-- Kenyan-themed word packs and themed categories
-- Difficulty levels for varied challenge intensity
-- Configurable gameplay settings
-- Material 3-based UI with polished visual feedback
-- Landscape-friendly gameplay for party sessions
-- Smooth transitions and lightweight animations
+- **Offline, local-first gameplay** — everything runs and persists on-device; no network calls anywhere in the app.
+- **Two input modes** — tilt the phone (using the rotation-vector sensor, with an accelerometer-only fallback for devices without one) or switch to on-screen swipe gestures in Settings. Both drive the identical scoring/streak/sound pipeline.
+- **Four-direction gesture scoring** — tilt/swipe up = correct, down = wrong (optional point penalty), left = skip (free), right = near-hit (tracked, no score impact).
+- **Team management with live switching** — assemble 2–4 teams, and during an active match the Teams tab becomes a live standings view where tapping a team hands them the turn (handy when passing the phone around).
+- **Persistent, resumable matches** — the in-progress match (teams, scores, current turn, best streaks, chosen categories) is saved locally and survives the app being killed; Home and History both surface a live "match in progress" card.
+- **Kenyan word bank** — 150+ words across Swahili, Sheng, Kenyan Foods, Celebrities, Music, and Places, each tagged Easy / Medium / Hard, loaded from a bundled JSON pack on first launch.
+- **Difficulty & category picker** — choose any combination of categories plus Easy / Medium / Hard / Random difficulty once per match.
+- **Configurable rules** — round duration (30/60/90s), target score, tilt sensitivity, wrong-answer penalty, sound, and haptics, all persisted between sessions.
+- **Full sound design** — dedicated effects for correct, wrong, skip, near-hit, streak milestones, a tension tick in the final 10 seconds, a round-end buzzer, and a winner fanfare.
+- **Match history** — every completed match (and the live one, if any) is listed with final scores and categories played.
+- **Material 3 UI** — an indigo-accented theme, confetti on the winner screen, gesture-flash feedback during rounds, and a landscape-locked gameplay screen (the phone sits on your forehead, after all).
 
 ## Screenshots
 
-The intended flow, from launch to gameplay:
+Design mockups for each screen in the app (`mockups/`), in the order they appear during a match:
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="designs/splash/screen.png" width="220"/><br/><sub><b>1. Splash Screen</b></sub></td>
-<td align="center" width="33%"><img src="designs/home/screen.png" width="220"/><br/><sub><b>2. Home</b></sub></td>
-<td align="center" width="33%"><img src="designs/team_setup/screen.png" width="220"/><br/><sub><b>3. Team Setup</b></sub></td>
+<td align="center" width="33%"><img src="mockups/splash_screen/screen.png" width="220"/><br/><sub><b>1. Splash</b></sub></td>
+<td align="center" width="33%"><img src="mockups/home_dashboard/screen.png" width="220"/><br/><sub><b>2. Home</b></sub></td>
+<td align="center" width="33%"><img src="mockups/team_setup/screen.png" width="220"/><br/><sub><b>3. Team Setup</b></sub></td>
 </tr>
-
 <tr>
-<td align="center"><img src="designs/category_selection/screen.png" width="220"/><br/><sub><b>4. Category Selection</b></sub></td>
-<td align="center"><img src="designs/game_settings/screen.png" width="220"/><br/><sub><b>5. Game Settings</b></sub></td>
-<td align="center"><img src="designs/gameplay/screen.png" width="220"/><br/><sub><b>6. Gameplay</b></sub></td>
+<td align="center"><img src="mockups/select_categories/screen.png" width="220"/><br/><sub><b>4. Category Selection</b></sub></td>
+<td align="center"><img src="mockups/game_settings/screen.png" width="220"/><br/><sub><b>5. Game Settings</b></sub></td>
+<td align="center"><img src="mockups/gameplay_landscape/screen.png" width="220"/><br/><sub><b>6. Gameplay</b></sub></td>
 </tr>
-
 <tr>
-<td align="center"><img src="designs/round_summary/screen.png" width="220"/><br/><sub><b>7. Round Summary</b></sub></td>
-<td align="center"><img src="designs/winner/screen.png" width="220"/><br/><sub><b>8. Winner Screen</b></sub></td>
-<td align="center"><img src="designs/history/screen.png" width="220"/><br/><sub><b>9. Match History</b></sub></td>
+<td align="center"><img src="mockups/round_summary/screen.png" width="220"/><br/><sub><b>7. Round Summary</b></sub></td>
+<td align="center"><img src="mockups/match_winner/screen.png" width="220"/><br/><sub><b>8. Winner Screen</b></sub></td>
+<td align="center"><img src="mockups/match_history/screen.png" width="220"/><br/><sub><b>9. Match History</b></sub></td>
 </tr>
 </table>
+
+> These are the original design mockups (`mockups/*/code.html` + `screen.png`), used as the visual source of truth during implementation. The shipped app's Gameplay and Round Summary screens extend the mockups with the full wrong/skip/near-hit gesture set, live streak display, and a Pass-the-Phone interstitial between turns.
 
 ---
 
 ## Tech Stack
 
-TiltIQ is built with a modern Android stack focused on fast iteration, clean state handling, and local-first architecture.
-
-- Kotlin
-- Jetpack Compose
-- Material 3
-- MVVM Architecture
-- Hilt
-- Room
-- Kotlin Coroutines
-- StateFlow
-- Navigation Compose
-- DataStore
-- Android Sensor APIs
-- SoundPool / MediaPlayer
-- Repository Pattern
-- Clean Architecture principles
+- **Kotlin** 2.2.10
+- **Jetpack Compose** (Material 3) — single-activity UI
+- **Hilt** 2.60.1 — dependency injection
+- **Room** 2.8.5 — local word/match database
+- **DataStore (Preferences)** 1.3.0 — game settings and the persisted in-progress match
+- **Kotlinx Coroutines & Flow** 1.11.0 — async work and reactive state
+- **Navigation Compose** 2.9.8 — single `NavHost` driving the whole app
+- **Kotlinx Serialization** 1.9.0 — JSON word-pack loading and active-match persistence
+- **Android Sensor APIs** — `SensorManager`, `TYPE_GAME_ROTATION_VECTOR` / `TYPE_ROTATION_VECTOR` with an accelerometer-only fallback, `remapCoordinateSystem` for the locked-landscape gameplay screen
+- **SoundPool** — low-latency gameplay sound effects
+- **MockK + Turbine + kotlinx-coroutines-test** — unit testing; **Room testing + AndroidX Test** — instrumented testing
 
 ## Architecture
 
-TiltIQ follows a layered, testable architecture that separates UI, business rules, and persistence.
-
-The app is organized around a clear flow of responsibility:
-
-- Presentation layer renders screens and captures user interaction.
-- Domain layer defines the rules, models, and decisions that drive gameplay.
-- Data layer provides persistence, local storage, and sensor-backed repositories.
+TiltIQ follows MVVM + a light Clean Architecture split: UI observes ViewModels, ViewModels talk to the domain layer through repository interfaces, and the data layer is the only place that knows about Room, DataStore, or the Android sensor framework.
 
 ```mermaid
 flowchart LR
-    A[Presentation] --> B[Domain]
-    B --> C[Data]
+    UI["ui/ (Compose screens, ViewModels)"] --> Domain["domain/ (models, repository interfaces)"]
+    Data["data/ (Room, DataStore, repository impls)"] -. implements .-> Domain
+    Sensor["sensor/ (TiltDetector)"] --> UI
+    DI["di/ (Hilt modules)"] -.wires.-> UI
+    DI -.wires.-> Data
 ```
 
 ### Architectural Principles
 
-- MVVM: ViewModels own and expose UI state for screens.
-- Repository Pattern: data access is abstracted behind repositories.
-- Dependency Injection: Hilt provides app-scoped construction and wiring.
-- Single Source of Truth: state is derived and observed from a stable state holder.
-- Unidirectional Data Flow: UI events flow into state changes and back to the interface.
-
-This structure keeps the gameplay logic independent from UI concerns while making the application easier to evolve, test, and maintain.
+- **MVVM** — each screen has a `HiltViewModel` exposing a `StateFlow` of its UI state; a shared `GameSession` ViewModel holds the in-progress match across screens.
+- **Repository pattern** — `WordRepository`, `MatchRepository`, `SettingsRepository`, and `ActiveMatchRepository` are domain interfaces backed by Room/DataStore implementations in `data/`.
+- **Dependency injection** — Hilt modules in `di/` wire the Room database, two DataStore instances (settings + active match), the sensor manager, and all repository bindings.
+- **Single source of truth** — `GameSession` is the live match's source of truth in memory, write-through persisted to `ActiveMatchRepository` on every mutation so it survives process death.
+- **Unidirectional data flow** — gestures (tilt or swipe) flow into `RoundViewModel.onGesture()`, which updates state once; the UI only ever renders that state.
 
 ## Project Structure
 
 ```text
-app/
-
-core/
-
-data/
-
-domain/
-
-features/
-
-di/
-
-designsystem/
-
-navigation/
+app/src/main/java/com/example/tiltiq/
+├── MainActivity.kt, TiltIQApp.kt
+├── data/
+│   ├── datastore/       # SettingsDataStore, ActiveMatchDataStore (+ DTOs)
+│   ├── local/            # Room AppDatabase, DAOs, entities
+│   ├── repository/       # Repository implementations
+│   └── seed/              # WordSeeder (loads assets/tiltiq_words.json)
+├── domain/
+│   ├── model/             # Word, Team, Match, RoundSummary, ActiveMatch, GameSettings, enums/
+│   └── repository/       # Repository interfaces
+├── sensor/                 # TiltDetector interface + impl (rotation-vector / accelerometer)
+├── di/                       # Hilt modules (Database, DataStore, Repository, Sensor)
+├── ui/
+│   ├── theme/              # Color, Type, Shape, Theme (Material 3 tokens)
+│   ├── navigation/      # Screen routes, NavGraph
+│   ├── components/      # Shared composables (top bar, bottom nav, timer, cards)
+│   ├── session/           # GameSession (shared in-match ViewModel)
+│   └── screens/           # One package per screen (home, teamsetup, categoryselect,
+│                           #   passphone, gameplay, roundsummary, matchwinner, history, settings)
+└── util/                    # FeedbackManager (sound + haptics)
 ```
-
-### Folder Responsibilities
-
-- `app/`: Android application module, entry point, manifest, and Compose-based runtime wiring.
-- `core/`: shared utilities, constants, extensions, and common support code.
-- `data/`: repository implementations, Room database access, DataStore, and any sensor or persistence adapters.
-- `domain/`: application models, business rules, and use cases that define TiltIQ's gameplay logic.
-- `features/`: feature-specific screens, view models, and state handling for Home, Teams, Settings, Gameplay, and History.
-- `di/`: Hilt dependency injection modules and provider wiring.
-- `designsystem/`: shared theme tokens, colors, typography, and reusable UI components built with Material 3.
-- `navigation/`: navigation graph, routes, and Compose navigation composition.
 
 ## Application Flow
 
-The typical user journey is intentionally simple and fast:
+```text
+Home ──Start New Match──▶ Team Setup ──▶ Category Select ──▶ Pass the Phone ──▶ Gameplay
+  ▲                                                                                  │
+  │                                                                     round ends   │
+  │                                                                                  ▼
+  └──── Match Winner ◀── (target score reached) ── Round Summary ── Next Team ──▶ Pass the Phone (loop)
+```
 
-Splash → Home → Create Match → Teams → Categories → Settings → Gameplay → Round Summary → Next Team → Winner → History
-
-This flow is designed to keep the game accessible to first-time users while still supporting repeated party sessions and score tracking.
+- **Home**, **Teams**, **History**, and **Settings** are always reachable via the bottom navigation — except during Gameplay, which is full-bleed and landscape-locked.
+- Category and difficulty are chosen **once per match**, not re-picked every round.
+- The **Teams** tab doubles as a pre-match roster editor when no match is active, and a live standings/turn-switcher once one is.
+- A match in progress is persisted locally; Home shows a "Match in Progress" card and History pins a "LIVE" entry, both tappable to resume exactly where you left off — even after the app was fully killed.
+- Leaving mid-round (back button) asks to pause rather than silently discarding the round; ending a match early from the Teams tab still records it to history with current standings.
 
 ## Database
 
-TiltIQ uses Room as its persistence layer for local game state and history. The database stores match outcomes, team data, round results, and word references in a structure that supports repeat play without any external services.
+### Room (`data/local/`)
 
-### Tables
-
-| Table | Purpose |
+| Entity | Purpose |
 | --- | --- |
-| `Team` | Stores team identity, score history, and metadata for each match. |
-| `Match` | Represents a complete game session, including teams, categories, and timestamps. |
-| `Round` | Captures individual round-level state such as the current player, score impact, and result. |
-| `Word` | Maintains the available word bank, categories, and difficulty information. |
-| `RoundWord` | Joins a round to the word that was presented during that round. |
-| `Settings` | Stores user-configurable game preferences such as timer length, sensitivity, and sound options. |
+| `WordEntity` | The word bank — text, category, difficulty, and whether it's a user-added custom word. Seeded once from `assets/tiltiq_words.json`. |
+| `MatchEntity` | One completed match: timestamp, categories played, team names/scores (CSV-encoded), and the winning team. |
+| `RoundRecordEntity` | One team's round within a match: category, correct/skipped counts, and points earned. |
 
-### Relationships
+### DataStore (`data/datastore/`)
 
-- One `Match` contains many `Round` records.
-- One `Match` can include multiple `Team` records.
-- One `Round` references a `Word` through `RoundWord`.
-- One `Settings` record defines the persistent preferences used by the game session.
-- The design keeps match state local and queryable for history, replay analysis, and winner determination.
+| Store | Purpose |
+| --- | --- |
+| `SettingsDataStore` | Round duration, target score, tilt sensitivity, input mode (tilt/swipe), wrong-penalty/sound/haptics toggles. |
+| `ActiveMatchDataStore` | The in-progress match, serialized as JSON (teams with scores & best streaks, current turn, categories, difficulty) — this is what makes a match resumable after the app is killed. |
 
 ## Sensor Detection
 
-TiltIQ uses the device's motion sensors to interpret player intent in a lightweight, low-friction way.
+TiltIQ reads the phone's pitch (forward/back) and roll (left/right) while it rests screen-out on the guesser's forehead, relative to a calibrated neutral position:
 
-### How It Works
-
-- Accelerometer: measures acceleration and helps detect directional tilt motion.
-- Magnetometer: provides orientation context to improve the stability of head-tilt interpretation.
-- Pitch Calculation: the device's pitch angle is computed from sensor orientation to infer whether the player is tilting upward or downward.
-- Debouncing: short sensor spikes are filtered so accidental flicks do not trigger immediate state changes.
-- Threshold Detection: a recognized tilt must exceed a configured sensitivity threshold before the app registers a positive action.
-
-This approach allows the game to remain responsive while avoiding over-triggering from minor movement or vibration noise.
+- **Primary sensor**: `TYPE_GAME_ROTATION_VECTOR` (falls back to `TYPE_ROTATION_VECTOR`) — fused, low-noise, gyro-backed orientation.
+- **Fallback**: the accelerometer alone, since every Android phone has one (unlike a magnetometer, which the original implementation relied on and which budget devices often omit). Pitch/roll are computed directly from the gravity vector with light exponential smoothing.
+- **Landscape-aware**: the gameplay screen is orientation-locked to landscape, so raw sensor axes are remapped to the current display orientation via `SensorManager.remapCoordinateSystem` (rotation-vector path) or an equivalent manual axis swap (accelerometer path) — without this, pitch and roll would swap depending on which way the phone is held.
+- **Calibration**: the first ~6 samples after a round starts establish the neutral pitch/roll; gestures fire relative to that baseline.
+- **Threshold + hysteresis + debounce**: a tilt must cross the configured sensitivity threshold (10–35°, tunable in Settings) to fire, must return roughly to neutral before firing again, and firings are rate-limited to avoid double-triggers.
+- **Sampling rate**: `SENSOR_DELAY_FASTEST` to keep gesture-to-feedback latency low (a round only runs the sensor for 30–90s, so the extra power draw is a non-issue).
+- **Swipe alternative**: Settings → Input Mode → Swipe disables the sensor entirely and reads the same four directions as on-screen drag gestures instead, for noisy environments or players who'd rather not tilt.
 
 ## Installation
 
@@ -191,36 +176,33 @@ cd TiltIQ
 
 ### Run the app
 
-- Connect an Android device or start an emulator.
-- Select the `app` configuration.
+- Connect an Android device or start an emulator (API 24+).
+- Select the `app` run configuration.
 - Press `Run`.
 
 ## Requirements
 
-- Android Studio latest stable version
-- Latest Kotlin toolchain
-- Android SDK 36
+- Android Studio with support for AGP 9.2.1 / Kotlin 2.2.10
+- Android SDK Platform 36 (+ build-tools 36.x)
 - Minimum Android version: Android 7.0 (API 24)
-- Target Android version: Android 16 / API 36
-- Gradle wrapper included with the repository
+- Target Android version: API 36
+- Gradle wrapper included with the repository — no separate Gradle install needed
 
 ## Build Instructions
 
-### Debug Build
+### Debug build
 
 ```bash
 ./gradlew assembleDebug
 ```
 
-### Release Build
+### Release build
 
 ```bash
 ./gradlew assembleRelease
 ```
 
 ### Generate APK
-
-The generated APKs are typically available in:
 
 ```text
 app/build/outputs/apk/debug/
@@ -229,60 +211,60 @@ app/build/outputs/apk/release/
 
 ## Configuration
 
-TiltIQ is designed to be adaptable for live gameplay sessions. The following are expected configuration surfaces:
+All of the following are configurable from the **Settings** screen and persisted via DataStore:
 
-- Timer: round duration and countdown behavior
-- Tilt Sensitivity: threshold tuning for gesture recognition
-- Sound: enable or disable sound effects and cues
-- Vibration: toggle haptic feedback during events
-- Wrong Penalty: scoring impact for incorrect skips or misses
-- Categories: select word packs by theme or challenge level
-- Difficulty: tune word complexity and round pacing
+- **Round Duration** — 30 / 60 / 90 seconds
+- **Target Score** — 5–30 points, match ends once any team reaches it
+- **Input Mode** — Tilt (sensor) or Swipe (on-screen gestures)
+- **Tilt Sensitivity** — 10–35°, only shown in Tilt mode
+- **Wrong Penalty** — −1 point for a wrong answer (tilt/swipe down); passing is always free
+- **Game Sounds** — toggles all sound effects
+- **Haptic Feedback** — toggles vibration pulses on correct/wrong/skip
 
 ## Roadmap
 
-- [x] Team management
-- [x] Gameplay
-- [x] Sensors
-- [x] Match history
-- [ ] Statistics
-- [ ] Achievements
-- [ ] Custom decks
-- [ ] Tablet optimization
+- [x] Team management, including live mid-match team switching
+- [x] Core gameplay loop (category/difficulty select → rounds → round summary → winner)
+- [x] Tilt sensor detection (rotation-vector + accelerometer fallback) and swipe alternative
+- [x] Local match history
+- [x] Persistent, resumable in-progress matches (survives app kill)
+- [x] Full sound design and haptics
+- [ ] Per-match statistics / analytics screen
+- [ ] Achievements and progression
+- [ ] Custom word pack creation UI
+- [ ] Match detail drill-down (round-by-round breakdown from History)
+- [ ] Tablet / foldable layout optimization
 
 ## Future Improvements
 
 - Online multiplayer support
 - Cloud sync and backup
 - Custom themes and visual skins
-- Voice packs and audio cues
+- Voice packs and additional word-pack languages
 - AI-generated word packs
 - Tournament mode and bracket support
-- Achievements and progression
 - Leaderboards and local ranking history
 - Wear OS support
 
 ## Testing
 
-TiltIQ should be validated across both automated and real-world gameplay scenarios.
+### Automated
 
-### Automated Testing
+- **Unit tests** (`app/src/test/`) — `RoundViewModelTest` covers correct/wrong/skip scoring, streaks, the wrong-answer penalty, and timer-expiry behavior, using `kotlinx-coroutines-test` to control virtual time and a fake `TiltDetector`.
+- **Instrumented tests** (`app/src/androidTest/`) — `WordDaoTest` exercises the Room word bank (category counts, difficulty filtering, custom-word queries) against a real in-memory database on-device.
 
-- Unit tests for gameplay rules and score calculations
-- UI tests for Compose navigation and screen flows
-- Repository tests for Room and DataStore behavior
+Run them with:
 
-### Manual Gameplay Testing
+```bash
+./gradlew testDebugUnitTest
+./gradlew connectedDebugAndroidTest   # requires a connected device/emulator
+```
 
-- Verify gesture responsiveness during party-use conditions
-- Confirm turn rotation and scoring consistency
-- Validate behavior on both portrait and landscape layouts
+### Manual gameplay testing
 
-### Sensor Calibration Testing
-
-- Confirm tilt detection works across different devices
-- Tune sensitivity thresholds for low-noise and high-noise environments
-- Test that player movement does not create accidental false positives
+- Full match loop verified on an Android emulator: team setup → category select → pass-the-phone → gameplay (both tilt and swipe input) → round summary → next team → match winner.
+- Verified a match persists and resumes correctly after a full app force-stop/relaunch.
+- Verified sensor registration via `dumpsys sensorservice` and confirmed no crashes across the flow via `logcat`.
 
 ## Contributing
 
@@ -291,21 +273,20 @@ Contributions are welcome.
 1. Fork the repository.
 2. Create a feature branch.
 3. Make your changes with clear, well-tested code.
-4. Run the relevant tests and verify the app behavior.
+4. Run `./gradlew testDebugUnitTest` and verify app behavior manually.
 5. Open a pull request with a clear description of the change.
 
 Please keep commits focused, documentation up to date, and gameplay behavior predictable.
 
 ## License
 
-TiltIQ is currently documented with an MIT License placeholder and should be published with an accompanying `LICENSE` file before public release.
+TiltIQ is licensed under the [MIT License](LICENSE).
 
 ## Acknowledgements
 
-- Android
-- Jetpack Compose
-- Material Design
-- Kotlin
+- Android & Jetpack Compose
+- Material Design 3
+- Kotlin & the JetBrains team
 - The open source community
 
 ---
