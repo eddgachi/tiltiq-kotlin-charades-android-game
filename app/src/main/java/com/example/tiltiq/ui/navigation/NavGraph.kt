@@ -19,8 +19,10 @@ import com.example.tiltiq.ui.screens.gameplay.GameplayScreen
 import com.example.tiltiq.ui.screens.history.MatchHistoryScreen
 import com.example.tiltiq.ui.screens.home.HomeScreen
 import com.example.tiltiq.ui.screens.matchwinner.MatchWinnerScreen
+import com.example.tiltiq.ui.screens.passphone.PassPhoneScreen
 import com.example.tiltiq.ui.screens.roundsummary.RoundSummaryScreen
 import com.example.tiltiq.ui.screens.settings.SettingsScreen
+import com.example.tiltiq.ui.screens.teamsetup.ActiveMatchTeamsScreen
 import com.example.tiltiq.ui.screens.teamsetup.TeamSetupScreen
 import com.example.tiltiq.ui.session.GameSession
 
@@ -32,15 +34,28 @@ fun TiltIQNavGraph() {
     val currentRoute = backStackEntry?.destination?.route
     val showChrome = currentRoute != Screen.Gameplay.route
 
+    fun goToPassPhoneOrCategories() {
+        val categoriesChosen = gameSession.selectedCategories.value.isNotEmpty()
+        navController.navigate(if (categoriesChosen) Screen.PassPhone.route else Screen.CategorySelect.route) {
+            popUpTo(Screen.Home.route)
+        }
+    }
+
     Scaffold(
         topBar = { if (showChrome) TiltIQTopBar() },
         bottomBar = {
             if (showChrome) {
                 TiltIQBottomNavBar(currentRoute = currentRoute) { screen ->
-                    navController.navigate(screen.route) {
-                        popUpTo(Screen.Home.route) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
+                    if (screen == Screen.Home) {
+                        // navigate(Home) { popUpTo(Home) } is a self-referential no-op in
+                        // Navigation Compose — popping back to the start destination works.
+                        navController.popBackStack(Screen.Home.route, inclusive = false)
+                    } else {
+                        navController.navigate(screen.route) {
+                            popUpTo(Screen.Home.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
                 }
             }
@@ -54,27 +69,62 @@ fun TiltIQNavGraph() {
             composable(Screen.Home.route) {
                 HomeScreen(
                     onStartNewMatch = { navController.navigate(Screen.TeamSetup.route) },
+                    onResumeMatch = { goToPassPhoneOrCategories() },
                     onOpenHistory = { navController.navigate(Screen.History.route) },
                     onOpenSettings = { navController.navigate(Screen.Settings.route) }
                 )
             }
 
             composable(Screen.TeamSetup.route) {
-                TeamSetupScreen(
-                    onContinue = { names ->
-                        gameSession.setupTeams(names)
-                        navController.navigate(Screen.CategorySelect.route)
-                    }
-                )
+                val hasActiveMatch by gameSession.hasActiveMatch.collectAsState()
+                if (hasActiveMatch) {
+                    val teams by gameSession.teams.collectAsState()
+                    val currentTeam by gameSession.currentTeam.collectAsState()
+                    ActiveMatchTeamsScreen(
+                        teams = teams,
+                        currentTeamId = currentTeam?.id,
+                        onSwitchTeam = { gameSession.setCurrentTeam(it) },
+                        onEndMatch = {
+                            gameSession.finalizeMatch()
+                            navController.navigate(Screen.MatchWinner.route) {
+                                popUpTo(Screen.Home.route)
+                            }
+                        }
+                    )
+                } else {
+                    TeamSetupScreen(
+                        onContinue = { names ->
+                            gameSession.setupTeams(names)
+                            navController.navigate(Screen.CategorySelect.route)
+                        }
+                    )
+                }
             }
 
             composable(Screen.CategorySelect.route) {
                 CategorySelectScreen(
                     onStartGame = { categories, difficulty ->
                         gameSession.setCategoriesAndDifficulty(categories, difficulty)
-                        navController.navigate(Screen.Gameplay.route)
+                        navController.navigate(Screen.PassPhone.route) {
+                            popUpTo(Screen.CategorySelect.route) { inclusive = true }
+                        }
                     }
                 )
+            }
+
+            composable(Screen.PassPhone.route) {
+                val currentTeam by gameSession.currentTeam.collectAsState()
+                val team = currentTeam
+                if (team != null) {
+                    PassPhoneScreen(
+                        nextTeam = team,
+                        onReady = {
+                            navController.navigate(Screen.Gameplay.route) {
+                                popUpTo(Screen.PassPhone.route) { inclusive = true }
+                            }
+                        }
+                    )
+                }
             }
 
             composable(Screen.Gameplay.route) {
@@ -86,7 +136,6 @@ fun TiltIQNavGraph() {
                 if (currentTeam != null) {
                     GameplayScreen(
                         team = currentTeam,
-                        category = categories.firstOrNull().orEmpty(),
                         categories = categories,
                         difficulty = difficulty,
                         settings = settings,
@@ -95,6 +144,9 @@ fun TiltIQNavGraph() {
                             navController.navigate(Screen.RoundSummary.route) {
                                 popUpTo(Screen.Gameplay.route) { inclusive = true }
                             }
+                        },
+                        onExitMatch = {
+                            navController.popBackStack(Screen.Home.route, inclusive = false)
                         }
                     )
                 }
@@ -115,8 +167,8 @@ fun TiltIQNavGraph() {
                                 }
                             } else {
                                 gameSession.nextTeam()
-                                navController.navigate(Screen.CategorySelect.route) {
-                                    popUpTo(Screen.CategorySelect.route) { inclusive = true }
+                                navController.navigate(Screen.PassPhone.route) {
+                                    popUpTo(Screen.RoundSummary.route) { inclusive = true }
                                 }
                             }
                         }
@@ -136,14 +188,14 @@ fun TiltIQNavGraph() {
                     },
                     onHome = {
                         gameSession.resetAll()
-                        navController.navigate(Screen.Home.route) {
-                            popUpTo(Screen.Home.route) { inclusive = true }
-                        }
+                        navController.popBackStack(Screen.Home.route, inclusive = false)
                     }
                 )
             }
 
-            composable(Screen.History.route) { MatchHistoryScreen() }
+            composable(Screen.History.route) {
+                MatchHistoryScreen(onResumeMatch = { goToPassPhoneOrCategories() })
+            }
 
             composable(Screen.Settings.route) {
                 SettingsScreen(onStartGame = { navController.navigate(Screen.TeamSetup.route) })

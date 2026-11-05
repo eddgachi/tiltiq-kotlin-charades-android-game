@@ -9,10 +9,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Stars
 import androidx.compose.material3.Card
@@ -30,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.tiltiq.domain.model.ActiveMatch
 import com.example.tiltiq.domain.model.Match
 import com.example.tiltiq.ui.theme.WinGreen
 import java.text.SimpleDateFormat
@@ -37,10 +41,13 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun MatchHistoryScreen(viewModel: MatchHistoryViewModel = hiltViewModel()) {
-    val matches by viewModel.matches.collectAsState()
+fun MatchHistoryScreen(
+    onResumeMatch: () -> Unit,
+    viewModel: MatchHistoryViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
 
-    if (matches.isEmpty()) {
+    if (uiState.matches.isEmpty() && uiState.activeMatch == null) {
         Column(
             modifier = Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -71,7 +78,56 @@ fun MatchHistoryScreen(viewModel: MatchHistoryViewModel = hiltViewModel()) {
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            items(matches, key = { it.id }) { match -> MatchHistoryCard(match) }
+            if (uiState.activeMatch != null) {
+                item { InProgressCard(uiState.activeMatch!!, onClick = onResumeMatch) }
+            }
+            items(uiState.matches, key = { it.id }) { match -> MatchHistoryCard(match) }
+        }
+    }
+}
+
+@Composable
+private fun InProgressCard(activeMatch: ActiveMatch, onClick: () -> Unit) {
+    val leader = activeMatch.leader
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = WinGreen.copy(alpha = 0.12f))
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(WinGreen))
+                    Text(" LIVE", style = MaterialTheme.typography.labelLarge, color = WinGreen, modifier = Modifier.padding(start = 6.dp))
+                }
+                Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = WinGreen)
+            }
+            Text(
+                activeMatch.categories.firstOrNull() ?: "Mixed Match",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                activeMatch.teams.forEach { team ->
+                    Column {
+                        Text(
+                            team.name,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            team.score.toString(),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (team.id == leader?.id) WinGreen else MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
         }
     }
 }

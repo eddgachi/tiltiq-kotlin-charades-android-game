@@ -63,21 +63,52 @@ class RoundViewModelTest {
     }
 
     @Test
-    fun correctGestureIncrementsScoreAndAdvancesWord() = runTest(testDispatcher) {
+    fun correctGestureIncrementsScoreAndStreak() = runTest(testDispatcher) {
         viewModel.startRound("Alpha Squad", listOf("Kenyan Foods"), Difficulty.EASY, GameSettings(roundDurationSeconds = 10), runningTotalBefore = 0)
         testDispatcher.scheduler.runCurrent()
 
         tiltDetector.events.emit(TiltGesture.CORRECT)
         testDispatcher.scheduler.runCurrent()
+        tiltDetector.events.emit(TiltGesture.CORRECT)
+        testDispatcher.scheduler.runCurrent()
 
         val state = viewModel.uiState.value
         check(state is RoundUiState.Active) { "Expected Active but was $state" }
-        assertEquals(1, state.correct)
+        assertEquals(2, state.correct)
+        assertEquals(2, state.currentStreak)
     }
 
     @Test
-    fun passAppliesSkipPenaltyAndTracksOutcome() = runTest(testDispatcher) {
-        viewModel.startRound("Alpha Squad", listOf("Kenyan Foods"), Difficulty.EASY, GameSettings(roundDurationSeconds = 2, skipPenaltyEnabled = true), runningTotalBefore = 5)
+    fun wrongGestureAppliesPenaltyAndResetsStreak() = runTest(testDispatcher) {
+        viewModel.startRound("Alpha Squad", listOf("Kenyan Foods"), Difficulty.EASY, GameSettings(roundDurationSeconds = 2, wrongPenaltyEnabled = true), runningTotalBefore = 5)
+        testDispatcher.scheduler.runCurrent()
+
+        tiltDetector.events.emit(TiltGesture.CORRECT)
+        testDispatcher.scheduler.runCurrent()
+        tiltDetector.events.emit(TiltGesture.WRONG)
+        testDispatcher.scheduler.runCurrent()
+
+        val activeState = viewModel.uiState.value
+        check(activeState is RoundUiState.Active) { "Expected Active but was $activeState" }
+        assertEquals(1, activeState.wrong)
+        assertEquals(0, activeState.currentStreak)
+
+        testDispatcher.scheduler.advanceTimeBy(3_000L)
+        testDispatcher.scheduler.runCurrent()
+
+        val ended = viewModel.uiState.value
+        check(ended is RoundUiState.Ended)
+        assertEquals(1, ended.summary.correct)
+        assertEquals(1, ended.summary.wrong)
+        // 1 correct - 1 wrong penalty = 0 points earned this round.
+        assertEquals(0, ended.summary.pointsEarned)
+        // runningTotal: 5 + 1 (correct) - 1 (wrong penalty) = 5.
+        assertEquals(5, ended.summary.runningTotal)
+    }
+
+    @Test
+    fun skipIsFreeAndTracksOutcome() = runTest(testDispatcher) {
+        viewModel.startRound("Alpha Squad", listOf("Kenyan Foods"), Difficulty.EASY, GameSettings(roundDurationSeconds = 2), runningTotalBefore = 5)
         testDispatcher.scheduler.runCurrent()
 
         viewModel.onPass()
@@ -95,7 +126,7 @@ class RoundViewModelTest {
         assertEquals(0, ended.summary.correct)
         assertEquals(1, ended.summary.skipped)
         assertEquals(0, ended.summary.pointsEarned)
-        assertEquals(4, ended.summary.runningTotal)
+        assertEquals(5, ended.summary.runningTotal)
         assertEquals(listOf("Ugali" to WordOutcome.SKIPPED), ended.summary.wordsAttempted)
     }
 

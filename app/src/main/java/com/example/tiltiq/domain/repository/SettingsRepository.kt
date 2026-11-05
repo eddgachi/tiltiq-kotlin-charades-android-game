@@ -8,7 +8,7 @@ interface SettingsRepository {
     suspend fun setRoundDuration(seconds: Int)
     suspend fun setTargetScore(score: Int)
     suspend fun setTiltSensitivity(degrees: Float)
-    suspend fun setSkipPenaltyEnabled(enabled: Boolean)
+    suspend fun setWrongPenaltyEnabled(enabled: Boolean)
     suspend fun setSoundEnabled(enabled: Boolean)
     suspend fun setHapticEnabled(enabled: Boolean)
 }

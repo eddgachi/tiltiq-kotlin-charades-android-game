@@ -1,8 +1,10 @@
 package com.example.tiltiq.di
 
+import com.example.tiltiq.data.repository.ActiveMatchRepositoryImpl
 import com.example.tiltiq.data.repository.MatchRepositoryImpl
 import com.example.tiltiq.data.repository.SettingsRepositoryImpl
 import com.example.tiltiq.data.repository.WordRepositoryImpl
+import com.example.tiltiq.domain.repository.ActiveMatchRepository
 import com.example.tiltiq.domain.repository.MatchRepository
 import com.example.tiltiq.domain.repository.SettingsRepository
 import com.example.tiltiq.domain.repository.WordRepository
@@ -27,4 +29,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSettingsRepository(impl: SettingsRepositoryImpl): SettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindActiveMatchRepository(impl: ActiveMatchRepositoryImpl): ActiveMatchRepository
 }

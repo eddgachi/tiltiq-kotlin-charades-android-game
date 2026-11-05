@@ -4,6 +4,7 @@ sealed class Screen(val route: String) {
     data object Home : Screen("home")
     data object TeamSetup : Screen("team_setup")
     data object CategorySelect : Screen("category_select")
+    data object PassPhone : Screen("pass_phone")
     data object Gameplay : Screen("gameplay")
     data object RoundSummary : Screen("round_summary")
     data object MatchWinner : Screen("match_winner")

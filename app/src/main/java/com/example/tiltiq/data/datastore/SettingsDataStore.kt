@@ -16,7 +16,7 @@ private object Keys {
     val ROUND_DURATION = intPreferencesKey("round_duration")
     val TARGET_SCORE = intPreferencesKey("target_score")
     val TILT_SENSITIVITY = floatPreferencesKey("tilt_sensitivity")
-    val SKIP_PENALTY = booleanPreferencesKey("skip_penalty")
+    val WRONG_PENALTY = booleanPreferencesKey("wrong_penalty")
     val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
     val HAPTIC_ENABLED = booleanPreferencesKey("haptic_enabled")
 }
@@ -31,7 +31,7 @@ class SettingsDataStore @Inject constructor(
             roundDurationSeconds = prefs[Keys.ROUND_DURATION] ?: defaults.roundDurationSeconds,
             targetScore = prefs[Keys.TARGET_SCORE] ?: defaults.targetScore,
             tiltSensitivityDegrees = prefs[Keys.TILT_SENSITIVITY] ?: defaults.tiltSensitivityDegrees,
-            skipPenaltyEnabled = prefs[Keys.SKIP_PENALTY] ?: defaults.skipPenaltyEnabled,
+            wrongPenaltyEnabled = prefs[Keys.WRONG_PENALTY] ?: defaults.wrongPenaltyEnabled,
             soundEnabled = prefs[Keys.SOUND_ENABLED] ?: defaults.soundEnabled,
             hapticEnabled = prefs[Keys.HAPTIC_ENABLED] ?: defaults.hapticEnabled
         )
@@ -40,7 +40,7 @@ class SettingsDataStore @Inject constructor(
     suspend fun setRoundDuration(seconds: Int): Unit { dataStore.edit { it[Keys.ROUND_DURATION] = seconds } }
     suspend fun setTargetScore(score: Int): Unit { dataStore.edit { it[Keys.TARGET_SCORE] = score } }
     suspend fun setTiltSensitivity(degrees: Float): Unit { dataStore.edit { it[Keys.TILT_SENSITIVITY] = degrees } }
-    suspend fun setSkipPenaltyEnabled(enabled: Boolean): Unit { dataStore.edit { it[Keys.SKIP_PENALTY] = enabled } }
+    suspend fun setWrongPenaltyEnabled(enabled: Boolean): Unit { dataStore.edit { it[Keys.WRONG_PENALTY] = enabled } }
     suspend fun setSoundEnabled(enabled: Boolean): Unit { dataStore.edit { it[Keys.SOUND_ENABLED] = enabled } }
     suspend fun setHapticEnabled(enabled: Boolean): Unit { dataStore.edit { it[Keys.HAPTIC_ENABLED] = enabled } }
 }

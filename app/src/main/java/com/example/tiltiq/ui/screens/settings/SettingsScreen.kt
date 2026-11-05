@@ -111,9 +111,9 @@ fun SettingsScreen(
                     icon = Icons.Filled.RemoveCircle,
                     iconTint = MaterialTheme.colorScheme.error,
                     title = "Wrong Penalty",
-                    subtitle = "-1 point for passing",
-                    checked = settings.skipPenaltyEnabled,
-                    onCheckedChange = viewModel::setSkipPenaltyEnabled
+                    subtitle = "-1 point for a wrong answer (tilt down)",
+                    checked = settings.wrongPenaltyEnabled,
+                    onCheckedChange = viewModel::setWrongPenaltyEnabled
                 )
                 androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 ToggleRow(

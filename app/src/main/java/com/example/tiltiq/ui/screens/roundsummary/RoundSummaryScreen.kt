@@ -14,8 +14,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -64,6 +66,12 @@ fun RoundSummaryScreen(
             ) {
                 Text("Amazing Work!", style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Black)
                 Text(summary.teamName, style = MaterialTheme.typography.titleLarge, color = Color.White.copy(alpha = 0.85f))
+                if (summary.longestStreak >= 2) {
+                    Row(modifier = Modifier.padding(top = 8.dp)) {
+                        Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = Color.White)
+                        Text(" Best streak: ${summary.longestStreak}", color = Color.White)
+                    }
+                }
             }
         }
 
@@ -78,10 +86,28 @@ fun RoundSummaryScreen(
                 )
                 SummaryStat(
                     modifier = Modifier.weight(1f),
+                    icon = Icons.Filled.Cancel,
+                    tint = MaterialTheme.colorScheme.error,
+                    label = "WRONG",
+                    value = summary.wrong.toString()
+                )
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                SummaryStat(
+                    modifier = Modifier.weight(1f),
                     icon = Icons.Filled.FastForward,
                     tint = MaterialTheme.colorScheme.secondary,
                     label = "SKIPS",
                     value = summary.skipped.toString()
+                )
+                SummaryStat(
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.Filled.LocalFireDepartment,
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    label = "NEAR HITS",
+                    value = summary.nearHits.toString()
                 )
             }
         }
@@ -137,10 +163,13 @@ fun RoundSummaryScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(word, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        if (outcome == WordOutcome.CORRECT) "✓" else "⏭",
-                        color = if (outcome == WordOutcome.CORRECT) WinGreen else MaterialTheme.colorScheme.secondary
-                    )
+                    val (symbol, color) = when (outcome) {
+                        WordOutcome.CORRECT -> "✓" to WinGreen
+                        WordOutcome.WRONG -> "✗" to MaterialTheme.colorScheme.error
+                        WordOutcome.SKIPPED -> "⏭" to MaterialTheme.colorScheme.secondary
+                        WordOutcome.NEAR_HIT -> "〜" to MaterialTheme.colorScheme.tertiary
+                    }
+                    Text(symbol, color = color)
                 }
             }
         }

@@ -2,5 +2,7 @@ package com.example.tiltiq.domain.model.enums
 
 enum class WordOutcome {
     CORRECT,
-    SKIPPED
+    WRONG,
+    SKIPPED,
+    NEAR_HIT
 }

@@ -17,7 +17,7 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setRoundDuration(seconds: Int) = dataStore.setRoundDuration(seconds)
     override suspend fun setTargetScore(score: Int) = dataStore.setTargetScore(score)
     override suspend fun setTiltSensitivity(degrees: Float) = dataStore.setTiltSensitivity(degrees)
-    override suspend fun setSkipPenaltyEnabled(enabled: Boolean) = dataStore.setSkipPenaltyEnabled(enabled)
+    override suspend fun setWrongPenaltyEnabled(enabled: Boolean) = dataStore.setWrongPenaltyEnabled(enabled)
     override suspend fun setSoundEnabled(enabled: Boolean) = dataStore.setSoundEnabled(enabled)
     override suspend fun setHapticEnabled(enabled: Boolean) = dataStore.setHapticEnabled(enabled)
 }

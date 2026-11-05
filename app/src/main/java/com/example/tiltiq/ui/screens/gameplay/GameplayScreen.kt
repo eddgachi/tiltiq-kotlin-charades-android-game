@@ -3,65 +3,74 @@ package com.example.tiltiq.ui.screens.gameplay
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.view.WindowManager
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardDoubleArrowDown
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Redo
 import androidx.compose.material.icons.filled.SensorsOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.tiltiq.domain.model.GameSettings
 import com.example.tiltiq.domain.model.RoundSummary
 import com.example.tiltiq.domain.model.Team
 import com.example.tiltiq.domain.model.enums.Difficulty
+import com.example.tiltiq.domain.model.enums.TiltGesture
 import com.example.tiltiq.ui.components.CircularTimer
 import com.example.tiltiq.ui.theme.Primary
 import com.example.tiltiq.ui.theme.PrimaryContainer
 import com.example.tiltiq.ui.theme.SecondaryContainer
+import com.example.tiltiq.ui.theme.WinGreen
+import kotlinx.coroutines.launch
 
 @Composable
 fun GameplayScreen(
     team: Team,
-    category: String,
     categories: List<String>,
     difficulty: Difficulty,
     settings: GameSettings,
     onRoundEnded: (RoundSummary) -> Unit,
+    onExitMatch: () -> Unit,
     viewModel: RoundViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val view = LocalView.current
     val context = LocalContext.current
+    var showExitDialog by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val activity = context as Activity
@@ -76,6 +85,8 @@ fun GameplayScreen(
         }
     }
 
+    BackHandler { showExitDialog = true }
+
     LaunchedEffect(team.id, categories, difficulty) {
         viewModel.startRound(team.name, categories, difficulty, settings, team.score)
     }
@@ -85,13 +96,31 @@ fun GameplayScreen(
         if (state is RoundUiState.Ended) onRoundEnded(state.summary)
     }
 
+    var flashBaseColor by remember { mutableStateOf(Color.Transparent) }
+    val flashAlpha = remember { Animatable(0f) }
+    val wrongColor = MaterialTheme.colorScheme.error
+    LaunchedEffect(Unit) {
+        viewModel.gestureFeedback.collect { gesture ->
+            flashBaseColor = when (gesture) {
+                TiltGesture.CORRECT -> WinGreen
+                TiltGesture.WRONG -> wrongColor
+                TiltGesture.SKIP -> SecondaryContainer
+                TiltGesture.NEAR_HIT -> Color(0xFFFFD54F)
+            }
+            launch {
+                flashAlpha.snapTo(0.45f)
+                flashAlpha.animateTo(0f, animationSpec = tween(350))
+            }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.linearGradient(listOf(PrimaryContainer, Primary)))
     ) {
         when (val state = uiState) {
-            is RoundUiState.Active -> ActiveRoundContent(team, category, state, onPass = viewModel::onPass, onTogglePause = viewModel::togglePause)
+            is RoundUiState.Active -> ActiveRoundContent(team, state, onPass = viewModel::onPass, onTogglePause = viewModel::togglePause)
             is RoundUiState.Loading -> Text(
                 "Getting words ready…",
                 color = Color.White,
@@ -100,18 +129,37 @@ fun GameplayScreen(
             is RoundUiState.NoWordsAvailable -> Text(
                 "Not enough words in this category.\nPick a different pack.",
                 color = Color.White,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.align(Alignment.Center)
             )
             is RoundUiState.Ended -> Unit
         }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(flashBaseColor.copy(alpha = flashAlpha.value))
+        )
+    }
+
+    if (showExitDialog) {
+        AlertDialog(
+            onDismissRequest = { showExitDialog = false },
+            title = { Text("Pause this match?") },
+            text = { Text("Your scores are saved. You can resume from the Home screen or the Teams tab.") },
+            confirmButton = {
+                TextButton(onClick = { showExitDialog = false; onExitMatch() }) { Text("Pause & Go Home") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showExitDialog = false }) { Text("Keep Playing") }
+            }
+        )
     }
 }
 
 @Composable
 private fun ActiveRoundContent(
     team: Team,
-    category: String,
     state: RoundUiState.Active,
     onPass: () -> Unit,
     onTogglePause: () -> Unit
@@ -124,11 +172,14 @@ private fun ActiveRoundContent(
         ) {
             Pill {
                 Text("TEAM ${team.name.uppercase()}", color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelLarge)
-                Text(state.correct.toString(), color = Color.White, style = MaterialTheme.typography.headlineMedium)
+                Text(state.runningTotal.toString(), color = Color.White, style = MaterialTheme.typography.headlineMedium)
             }
             CircularTimer(timeLeftSeconds = state.timeLeftSeconds, totalSeconds = state.totalSeconds)
             Pill {
-                Text(category, color = Color.White, style = MaterialTheme.typography.labelLarge)
+                Text(state.currentWord.category, color = Color.White, style = MaterialTheme.typography.labelLarge)
+                if (state.currentStreak >= 2) {
+                    Text("🔥 ${state.currentStreak}", color = Color.White, style = MaterialTheme.typography.labelLarge)
+                }
             }
         }
 
@@ -153,18 +204,18 @@ private fun ActiveRoundContent(
                     text = state.currentWord.text.uppercase(),
                     color = Color.White,
                     style = MaterialTheme.typography.displayMedium,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    textAlign = TextAlign.Center
                 )
                 Row(
                     modifier = Modifier.padding(top = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Filled.KeyboardDoubleArrowDown, contentDescription = null, tint = Color.White.copy(alpha = 0.8f))
-                    Text(
-                        " Tilt down for Correct",
-                        color = Color.White.copy(alpha = 0.8f),
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    Icon(Icons.Filled.ArrowUpward, contentDescription = null, tint = WinGreen, modifier = Modifier.padding(end = 2.dp))
+                    Text("Correct", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge)
+                    Icon(Icons.Filled.ArrowDownward, contentDescription = null, tint = Color(0xFFFF8A80), modifier = Modifier.padding(start = 12.dp, end = 2.dp))
+                    Text("Wrong", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge)
+                    Text("  ◀ Skip", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 12.dp))
+                    Text("  Near ▶", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 12.dp))
                 }
             }
             if (state.isPaused) {

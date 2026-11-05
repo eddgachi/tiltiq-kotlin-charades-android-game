@@ -22,7 +22,7 @@ class SettingsViewModel @Inject constructor(
     fun setRoundDuration(seconds: Int) = viewModelScope.launch { settingsRepository.setRoundDuration(seconds) }
     fun setTargetScore(score: Int) = viewModelScope.launch { settingsRepository.setTargetScore(score) }
     fun setTiltSensitivity(degrees: Float) = viewModelScope.launch { settingsRepository.setTiltSensitivity(degrees) }
-    fun setSkipPenaltyEnabled(enabled: Boolean) = viewModelScope.launch { settingsRepository.setSkipPenaltyEnabled(enabled) }
+    fun setWrongPenaltyEnabled(enabled: Boolean) = viewModelScope.launch { settingsRepository.setWrongPenaltyEnabled(enabled) }
     fun setSoundEnabled(enabled: Boolean) = viewModelScope.launch { settingsRepository.setSoundEnabled(enabled) }
     fun setHapticEnabled(enabled: Boolean) = viewModelScope.launch { settingsRepository.setHapticEnabled(enabled) }
 }
