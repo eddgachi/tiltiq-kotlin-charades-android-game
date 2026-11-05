@@ -6,6 +6,7 @@ import com.example.tiltiq.domain.model.GameSettings
 import com.example.tiltiq.domain.model.RoundSummary
 import com.example.tiltiq.domain.model.Word
 import com.example.tiltiq.domain.model.enums.Difficulty
+import com.example.tiltiq.domain.model.enums.InputMode
 import com.example.tiltiq.domain.model.enums.TiltGesture
 import com.example.tiltiq.domain.model.enums.WordOutcome
 import com.example.tiltiq.domain.repository.WordRepository
@@ -99,9 +100,11 @@ class RoundViewModel @Inject constructor(
                 return@launch
             }
 
-            tiltDetector.startListening(settings.tiltSensitivityDegrees)
-            gestureJob = launch {
-                tiltDetector.gestureEvents.collect { onGesture(it) }
+            if (settings.inputMode == InputMode.TILT) {
+                tiltDetector.startListening(settings.tiltSensitivityDegrees)
+                gestureJob = launch {
+                    tiltDetector.gestureEvents.collect { onGesture(it) }
+                }
             }
 
             publishActive(timeLeft = settings.roundDurationSeconds, paused = false)
@@ -123,7 +126,8 @@ class RoundViewModel @Inject constructor(
         }
     }
 
-    private fun onGesture(gesture: TiltGesture) {
+    /** Also called directly by the gameplay screen's swipe detector when input mode is SWIPE. */
+    fun onGesture(gesture: TiltGesture) {
         val state = _uiState.value
         if (state !is RoundUiState.Active || state.isPaused) return
         val word = state.currentWord.text
@@ -189,7 +193,7 @@ class RoundViewModel @Inject constructor(
             currentStreak = currentStreak,
             runningTotal = runningTotal,
             isPaused = paused,
-            sensorAvailable = tiltDetector.isAvailable
+            sensorAvailable = settings.inputMode != InputMode.TILT || tiltDetector.isAvailable
         )
     }
 

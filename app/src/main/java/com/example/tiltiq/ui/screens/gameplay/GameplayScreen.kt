@@ -8,6 +8,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,9 +40,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -50,7 +54,9 @@ import com.example.tiltiq.domain.model.GameSettings
 import com.example.tiltiq.domain.model.RoundSummary
 import com.example.tiltiq.domain.model.Team
 import com.example.tiltiq.domain.model.enums.Difficulty
+import com.example.tiltiq.domain.model.enums.InputMode
 import com.example.tiltiq.domain.model.enums.TiltGesture
+import kotlin.math.abs
 import com.example.tiltiq.ui.components.CircularTimer
 import com.example.tiltiq.ui.theme.Primary
 import com.example.tiltiq.ui.theme.PrimaryContainer
@@ -114,13 +120,45 @@ fun GameplayScreen(
         }
     }
 
+    val swipeThresholdPx = with(LocalDensity.current) { 56.dp.toPx() }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.linearGradient(listOf(PrimaryContainer, Primary)))
+            .let { base ->
+                if (settings.inputMode != InputMode.SWIPE) return@let base
+                base.pointerInput(settings.inputMode) {
+                    var dragOffset = Offset.Zero
+                    detectDragGestures(
+                        onDragStart = { dragOffset = Offset.Zero },
+                        onDragEnd = {
+                            val dx = dragOffset.x
+                            val dy = dragOffset.y
+                            val gesture = when {
+                                abs(dy) > abs(dx) && dy < -swipeThresholdPx -> TiltGesture.CORRECT
+                                abs(dy) > abs(dx) && dy > swipeThresholdPx -> TiltGesture.WRONG
+                                abs(dx) > abs(dy) && dx < -swipeThresholdPx -> TiltGesture.SKIP
+                                abs(dx) > abs(dy) && dx > swipeThresholdPx -> TiltGesture.NEAR_HIT
+                                else -> null
+                            }
+                            gesture?.let { viewModel.onGesture(it) }
+                        }
+                    ) { change, dragAmount ->
+                        dragOffset += dragAmount
+                        change.consume()
+                    }
+                }
+            }
     ) {
         when (val state = uiState) {
-            is RoundUiState.Active -> ActiveRoundContent(team, state, onPass = viewModel::onPass, onTogglePause = viewModel::togglePause)
+            is RoundUiState.Active -> ActiveRoundContent(
+                team = team,
+                state = state,
+                inputMode = settings.inputMode,
+                onPass = viewModel::onPass,
+                onTogglePause = viewModel::togglePause
+            )
             is RoundUiState.Loading -> Text(
                 "Getting words ready…",
                 color = Color.White,
@@ -161,6 +199,7 @@ fun GameplayScreen(
 private fun ActiveRoundContent(
     team: Team,
     state: RoundUiState.Active,
+    inputMode: InputMode,
     onPass: () -> Unit,
     onTogglePause: () -> Unit
 ) {
@@ -217,6 +256,12 @@ private fun ActiveRoundContent(
                     Text("  ◀ Skip", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 12.dp))
                     Text("  Near ▶", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 12.dp))
                 }
+                Text(
+                    if (inputMode == InputMode.TILT) "Tilt the phone" else "Swipe the screen",
+                    color = Color.White.copy(alpha = 0.6f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
             if (state.isPaused) {
                 Box(

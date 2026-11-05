@@ -85,10 +85,13 @@ class TiltDetectorImpl @Inject constructor(
         lastTriggerAt = 0L
         smoothedAccel = null
 
+        // SENSOR_DELAY_FASTEST (not _GAME) minimizes the per-sample latency that was making
+        // gestures feel slow to register; a round only runs a sensor for 30-90s so the extra
+        // power draw from a higher sampling rate is a non-issue here.
         rotationVectorSensor?.let {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_FASTEST)
         } ?: accelerometer?.let {
-            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_FASTEST)
         }
     }
 
@@ -149,11 +152,13 @@ class TiltDetectorImpl @Inject constructor(
         val neutralP = neutralPitch
         val neutralR = neutralRoll
         if (neutralP == null || neutralR == null) {
-            // First ~10 samples after starting a round calibrate the resting position.
+            // First few samples after starting a round calibrate the resting position. At
+            // SENSOR_DELAY_FASTEST this completes in well under 100ms; it used to take ~10
+            // samples at the slower SENSOR_DELAY_GAME rate, which read as startup lag.
             pitchSum += pitchDegrees
             rollSum += rollDegrees
             sampleCount++
-            if (sampleCount >= 10) {
+            if (sampleCount >= CALIBRATION_SAMPLE_COUNT) {
                 neutralPitch = pitchSum / sampleCount
                 neutralRoll = rollSum / sampleCount
             }
@@ -191,7 +196,12 @@ class TiltDetectorImpl @Inject constructor(
     private companion object {
         const val PITCH_SIGN = 1f
         const val ROLL_SIGN = 1f
-        const val DEBOUNCE_MS = 400L
-        const val ACCEL_SMOOTHING = 0.3f
+        // Cooldown between two gesture firings, not a pre-trigger delay — kept short so
+        // back-to-back correct answers feel snappy rather than laggy.
+        const val DEBOUNCE_MS = 250L
+        // Exponential-smoothing factor for the accelerometer-only fallback path (no effect
+        // when a rotation-vector sensor is available). Higher = less lag, more raw noise.
+        const val ACCEL_SMOOTHING = 0.5f
+        const val CALIBRATION_SAMPLE_COUNT = 6
     }
 }

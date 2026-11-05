@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RemoveCircle
+import androidx.compose.material.icons.filled.SwipeRight
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.VolumeUp
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.tiltiq.domain.model.GameSettings
+import com.example.tiltiq.domain.model.enums.InputMode
 
 @Composable
 fun SettingsScreen(
@@ -93,15 +95,50 @@ fun SettingsScreen(
 
         item {
             SettingsCard {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Tilt Sensitivity", style = MaterialTheme.typography.titleMedium)
-                    Text(settings.tiltSensitivityLabel, color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.SwipeRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text(" Input Mode", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 4.dp))
                 }
-                Slider(
-                    value = settings.tiltSensitivityDegrees,
-                    onValueChange = { viewModel.setTiltSensitivity(it) },
-                    valueRange = 10f..35f
+                Text(
+                    if (settings.inputMode == InputMode.TILT) {
+                        "Tilt the phone to answer."
+                    } else {
+                        "Swipe on screen to answer — no tilting needed."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp)
                 )
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    InputMode.entries.forEachIndexed { index, mode ->
+                        SegmentedButton(
+                            selected = settings.inputMode == mode,
+                            onClick = { viewModel.setInputMode(mode) },
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = InputMode.entries.size)
+                        ) { Text(if (mode == InputMode.TILT) "Tilt" else "Swipe") }
+                    }
+                }
+            }
+        }
+
+        if (settings.inputMode == InputMode.TILT) {
+            item {
+                SettingsCard {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Tilt Sensitivity", style = MaterialTheme.typography.titleMedium)
+                        Text(settings.tiltSensitivityLabel, color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold)
+                    }
+                    Text(
+                        "Lower sensitivity reacts to a smaller tilt — useful if answers feel slow to register.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Slider(
+                        value = settings.tiltSensitivityDegrees,
+                        onValueChange = { viewModel.setTiltSensitivity(it) },
+                        valueRange = 10f..35f
+                    )
+                }
             }
         }
 
