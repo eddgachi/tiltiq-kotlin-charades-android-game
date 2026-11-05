@@ -133,17 +133,17 @@ Home ──Start New Match──▶ Team Setup ──▶ Category Select ──�
 
 ### Room (`data/local/`)
 
-| Entity | Purpose |
-| --- | --- |
-| `WordEntity` | The word bank — text, category, difficulty, and whether it's a user-added custom word. Seeded once from `assets/tiltiq_words.json`. |
-| `MatchEntity` | One completed match: timestamp, categories played, team names/scores (CSV-encoded), and the winning team. |
-| `RoundRecordEntity` | One team's round within a match: category, correct/skipped counts, and points earned. |
+| Entity              | Purpose                                                                                                                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `WordEntity`        | The word bank — text, category, difficulty, and whether it's a user-added custom word. Seeded once from `assets/tiltiq_words.json`. |
+| `MatchEntity`       | One completed match: timestamp, categories played, team names/scores (CSV-encoded), and the winning team.                           |
+| `RoundRecordEntity` | One team's round within a match: category, correct/skipped counts, and points earned.                                               |
 
 ### DataStore (`data/datastore/`)
 
-| Store | Purpose |
-| --- | --- |
-| `SettingsDataStore` | Round duration, target score, tilt sensitivity, input mode (tilt/swipe), wrong-penalty/sound/haptics toggles. |
+| Store                  | Purpose                                                                                                                                                                            |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SettingsDataStore`    | Round duration, target score, tilt sensitivity, input mode (tilt/swipe), wrong-penalty/sound/haptics toggles.                                                                      |
 | `ActiveMatchDataStore` | The in-progress match, serialized as JSON (teams with scores & best streaks, current turn, categories, difficulty) — this is what makes a match resumable after the app is killed. |
 
 ## Sensor Detection
@@ -163,7 +163,7 @@ TiltIQ reads the phone's pitch (forward/back) and roll (left/right) while it res
 ### Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/TiltIQ.git
+git clone https://github.com/eddgachi/tiltiq-kotlin-charades-android-game
 cd TiltIQ
 ```
 
