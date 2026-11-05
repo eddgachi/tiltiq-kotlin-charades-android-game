@@ -49,7 +49,7 @@ Design mockups for each screen in the app (`mockups/`), in the order they appear
 </tr>
 </table>
 
-> These are the original design mockups (`mockups/*/code.html` + `screen.png`), used as the visual source of truth during implementation. The shipped app's Gameplay and Round Summary screens extend the mockups with the full wrong/skip/near-hit gesture set, live streak display, and a Pass-the-Phone interstitial between turns.
+> These are the original design mockups (`mockups/*/screen.png`), used as the visual source of truth during implementation. The shipped app's Gameplay and Round Summary screens extend the mockups with the full wrong/skip/near-hit gesture set, live streak display, and a Pass-the-Phone interstitial between turns.
 
 ---
 
