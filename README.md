@@ -164,7 +164,7 @@ TiltIQ reads the phone's pitch (forward/back) and roll (left/right) while it res
 
 ```bash
 git clone https://github.com/eddgachi/tiltiq-kotlin-charades-android-game
-cd TiltIQ
+cd tiltiq-kotlin-charades-android-game
 ```
 
 ### Open in Android Studio
