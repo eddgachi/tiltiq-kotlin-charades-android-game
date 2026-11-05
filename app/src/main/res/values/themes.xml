@@ -2,4 +2,10 @@
 <resources>
 
     <style name="Theme.TiltIQ" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.TiltIQ.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/tiltiq_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.TiltIQ</item>
+    </style>
 </resources>

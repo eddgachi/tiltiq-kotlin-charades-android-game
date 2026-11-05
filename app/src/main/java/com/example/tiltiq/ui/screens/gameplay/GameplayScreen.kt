@@ -1,0 +1,226 @@
+package com.example.tiltiq.ui.screens.gameplay
+
+import android.app.Activity
+import android.content.pm.ActivityInfo
+import android.view.WindowManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowDown
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Redo
+import androidx.compose.material.icons.filled.SensorsOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.tiltiq.domain.model.GameSettings
+import com.example.tiltiq.domain.model.RoundSummary
+import com.example.tiltiq.domain.model.Team
+import com.example.tiltiq.domain.model.enums.Difficulty
+import com.example.tiltiq.ui.components.CircularTimer
+import com.example.tiltiq.ui.theme.Primary
+import com.example.tiltiq.ui.theme.PrimaryContainer
+import com.example.tiltiq.ui.theme.SecondaryContainer
+
+@Composable
+fun GameplayScreen(
+    team: Team,
+    category: String,
+    categories: List<String>,
+    difficulty: Difficulty,
+    settings: GameSettings,
+    onRoundEnded: (RoundSummary) -> Unit,
+    viewModel: RoundViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val view = LocalView.current
+    val context = LocalContext.current
+
+    DisposableEffect(Unit) {
+        val activity = context as Activity
+        val window = activity.window
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val previousOrientation = activity.requestedOrientation
+        activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        onDispose {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            activity.requestedOrientation = previousOrientation
+            viewModel.stopRound()
+        }
+    }
+
+    LaunchedEffect(team.id, categories, difficulty) {
+        viewModel.startRound(team.name, categories, difficulty, settings, team.score)
+    }
+
+    LaunchedEffect(uiState) {
+        val state = uiState
+        if (state is RoundUiState.Ended) onRoundEnded(state.summary)
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Brush.linearGradient(listOf(PrimaryContainer, Primary)))
+    ) {
+        when (val state = uiState) {
+            is RoundUiState.Active -> ActiveRoundContent(team, category, state, onPass = viewModel::onPass, onTogglePause = viewModel::togglePause)
+            is RoundUiState.Loading -> Text(
+                "Getting words ready…",
+                color = Color.White,
+                modifier = Modifier.align(Alignment.Center)
+            )
+            is RoundUiState.NoWordsAvailable -> Text(
+                "Not enough words in this category.\nPick a different pack.",
+                color = Color.White,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.align(Alignment.Center)
+            )
+            is RoundUiState.Ended -> Unit
+        }
+    }
+}
+
+@Composable
+private fun ActiveRoundContent(
+    team: Team,
+    category: String,
+    state: RoundUiState.Active,
+    onPass: () -> Unit,
+    onTogglePause: () -> Unit
+) {
+    Column(Modifier.fillMaxSize().padding(20.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Pill {
+                Text("TEAM ${team.name.uppercase()}", color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelLarge)
+                Text(state.correct.toString(), color = Color.White, style = MaterialTheme.typography.headlineMedium)
+            }
+            CircularTimer(timeLeftSeconds = state.timeLeftSeconds, totalSeconds = state.totalSeconds)
+            Pill {
+                Text(category, color = Color.White, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+
+        if (!state.sensorAvailable) {
+            Row(
+                modifier = Modifier.padding(top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Filled.SensorsOff, contentDescription = null, tint = Color.White)
+                Text(
+                    " Sensor unavailable — use PASS to advance",
+                    color = Color.White,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(start = 4.dp)
+                )
+            }
+        }
+
+        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = state.currentWord.text.uppercase(),
+                    color = Color.White,
+                    style = MaterialTheme.typography.displayMedium,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+                Row(
+                    modifier = Modifier.padding(top = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Filled.KeyboardDoubleArrowDown, contentDescription = null, tint = Color.White.copy(alpha = 0.8f))
+                    Text(
+                        " Tilt down for Correct",
+                        color = Color.White.copy(alpha = 0.8f),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+            if (state.isPaused) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.5f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("PAUSED", color = Color.White, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black)
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.15f))
+                    .clickable(onClick = onTogglePause)
+                    .padding(horizontal = 20.dp, vertical = 14.dp)
+            ) {
+                Icon(
+                    if (state.isPaused) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                    contentDescription = if (state.isPaused) "Resume" else "Pause",
+                    tint = Color.White
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(SecondaryContainer)
+                    .clickable(onClick = onPass)
+                    .padding(horizontal = 28.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(Icons.Filled.Redo, contentDescription = null, tint = Color.White)
+                Text(" PASS", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Pill(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(Color.White.copy(alpha = 0.15f))
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        content = content
+    )
+}
